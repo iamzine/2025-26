@@ -193,7 +193,7 @@ Like how i desire you.`;
       audio.play().catch(()=>{});
       fadeAudio(audio, 0, 1, 1500);
       playPauseBtn.textContent='pause';
-      trackTitle.textContent='now playing: Remina';
+      trackTitle.textContent='now playing: Still Unaware';
     } else {
       fadeAudio(audio, audio.volume, 0, 1500, ()=>audio.pause());
       playPauseBtn.textContent='play';
@@ -201,39 +201,3 @@ Like how i desire you.`;
   });
 });
 
-
-const threadCursor = document.createElement('div');
-threadCursor.classList.add('thread-cursor');
-document.body.appendChild(threadCursor);
-
-const trailCount = 8;
-const trails = [];
-for (let i = 0; i < trailCount; i++) {
-  const t = document.createElement('div');
-  t.classList.add('thread-trail');
-  document.body.appendChild(t);
-  trails.push({el: t, x: 0, y: 0});
-}
-
-let mouseX = 0, mouseY = 0;
-document.addEventListener('mousemove', (e) => {
-  mouseX = e.clientX;
-  mouseY = e.clientY;
-});
-
-function animateThread() {
-  let prevX = mouseX, prevY = mouseY;
-
-  trails.forEach((trail) => {
-    trail.x += (prevX - trail.x) * 0.25;
-    trail.y += (prevY - trail.y) * 0.25;
-    trail.el.style.transform = `translate(${trail.x}px, ${trail.y}px)`;
-    prevX = trail.x;
-    prevY = trail.y;
-  });
-
-  threadCursor.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
-  requestAnimationFrame(animateThread);
-}
-
-animateThread();
