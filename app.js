@@ -86,12 +86,26 @@ I want to be with you.
 I want you to desire me.
 Like how i desire you.`;
 
-  function animatePoem() {
+  const hatePoemText = `
+Ahh..
+It's been a while, right?
+I don't remember the last time we spoke to each other.
+Though, i wouldn't be surprised if you did remember.
+I really hate you you know.
+You've made my life worse, but i guess all we can do is continue right?
+
+That's what they all say.
+They've never went through the struggles that i had to bear.
+
+The struggles i had to bear with my own hands.
+I hate you.`;
+
+  function animatePoem(text = poemText) {
     if (isPlaying) return;
     isPlaying = true;
     clearTextCenter();
     poemContainer.innerHTML = "";
-    const lines = poemText.split("\n").filter(Boolean);
+    const lines = text.split("\n").filter(Boolean);
     const activeLines = [];
     const lineGap = 40;
 
@@ -184,7 +198,7 @@ Like how i desire you.`;
     if(menuItemOrSub.classList.contains("menu-item") && menuItemOrSub.dataset.target==="winter2005"){ toggleSubmenuFor(menuItemOrSub); return; }
     const data=menuItemOrSub.dataset.target; if(!data || isPlaying) return;
     leftItems.forEach(li=>li.classList.remove('active')); clearTextCenter(); poemContainer.innerHTML=''; archiveContainer.innerHTML='';
-    switch(data){ case "poem": animatePoem(); break; case "locations": showLocation(); break; case "inspiration": showInspiration(); break; case "graphic": showGraphic(); break; case "archives": showArchives(); break; case "zine": showZine(); break; }
+    switch(data){ case "poem": animatePoem(); break; case "hate": animatePoem(hatePoemText); break; case "locations": showLocation(); break; case "inspiration": showInspiration(); break; case "graphic": showGraphic(); break; case "archives": showArchives(); break; case "zine": showZine(); break; }
   });
 
   playPauseBtn.addEventListener('click',()=>{
