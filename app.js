@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const poemContainer = document.getElementById("poemContainer");
   const textCenter = document.getElementById("textCenter");
   const archiveContainer = document.getElementById("archiveContainer");
+  const photobookContainer = document.getElementById("photobookContainer");
   const audio = document.getElementById("track1");
   const musicPlayer = document.getElementById('musicPlayer');
   const playPauseBtn = document.getElementById('playPauseBtn');
@@ -178,8 +179,140 @@ I hate you.`;
     "images/basil.gif"
   ];
 
+  // Add, remove, or reorder pages here. Each page needs an image path; caption and alt are optional.
+  const photobookPages = [
+    { image: "images/maison margiela exhibition.jpg", caption: "a room i wanted to stay in", alt: "Maison Margiela exhibition" },
+    { image: "images/rick owens exhibition.jpg", caption: "the shape of a memory", alt: "Rick Owens exhibition" },
+    { image: "images/rick owens furniture.jpg", caption: "somewhere quiet", alt: "Rick Owens furniture" },
+    { image: "images/basil something.gif", caption: "i kept this for later", alt: "Archive image" },
+    { image: "images/mari.gif", caption: "winter 2025/26", alt: "Archive image" }
+  ];
+
+  function showPhotobook() {
+    const photosPerSpread = 4;
+    let currentSpread = 0;
+    let isOpen = false;
+    photobookContainer.innerHTML = "";
+
+    const book = document.createElement("section");
+    book.className = "photobook";
+    book.setAttribute("aria-label", "Photobook");
+    const interior = document.createElement("div");
+    interior.className = "photobook-interior";
+    const pageWindow = document.createElement("div");
+    pageWindow.className = "photobook-page-window";
+    interior.appendChild(pageWindow);
+    book.appendChild(interior);
+
+    const cover = document.createElement("button");
+    cover.type = "button";
+    cover.className = "photobook-cover";
+    cover.setAttribute("aria-label", "Open photobook");
+    cover.innerHTML = "<span>photobook</span><small>winter 2025/26</small><i>click to open</i>";
+    book.appendChild(cover);
+    photobookContainer.appendChild(book);
+
+    function makePage(spreadIndex) {
+      const content = document.createElement("article");
+      content.className = "photobook-page-content";
+      const photos = photobookPages.slice(spreadIndex * photosPerSpread, (spreadIndex + 1) * photosPerSpread);
+      photos.forEach((photo, index) => {
+        const print = document.createElement("figure");
+        print.className = `photobook-print print-${index + 1}`;
+        const image = document.createElement("img");
+        image.className = "photobook-image";
+        image.src = photo.image;
+        image.alt = photo.alt || "Photobook photo";
+        print.appendChild(image);
+        if (photo.caption) {
+          const caption = document.createElement("figcaption");
+          caption.className = "photobook-caption";
+          caption.textContent = photo.caption;
+          print.appendChild(caption);
+        }
+        content.appendChild(print);
+      });
+      return content;
+    }
+
+    function renderControls() {
+      const existingControls = interior.querySelector(".photobook-controls");
+      if (existingControls) existingControls.remove();
+      const controls = document.createElement("div");
+      controls.className = "photobook-controls";
+      const previous = document.createElement("button");
+      previous.type = "button";
+      previous.textContent = "← previous";
+      previous.setAttribute("aria-label", "Previous photo");
+      previous.disabled = currentSpread === 0;
+      const count = document.createElement("span");
+      count.textContent = `${currentSpread + 1} / ${Math.ceil(photobookPages.length / photosPerSpread)}`;
+      const next = document.createElement("button");
+      next.type = "button";
+      next.textContent = "next →";
+      next.setAttribute("aria-label", "Next photo");
+      next.disabled = currentSpread === Math.ceil(photobookPages.length / photosPerSpread) - 1;
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "photobook-close";
+      close.textContent = "close";
+      close.setAttribute("aria-label", "Close photobook");
+      controls.append(previous, count, next, close);
+      interior.appendChild(controls);
+      previous.addEventListener("click", () => slidePage(-1));
+      next.addEventListener("click", () => slidePage(1));
+      close.addEventListener("click", closeBook);
+    }
+
+    function showPage() {
+      pageWindow.innerHTML = "";
+      const page = makePage(currentSpread);
+      page.classList.add("visible");
+      pageWindow.appendChild(page);
+      renderControls();
+    }
+
+    function slidePage(direction) {
+      const nextSpread = currentSpread + direction;
+      const spreadCount = Math.ceil(photobookPages.length / photosPerSpread);
+      if (nextSpread < 0 || nextSpread >= spreadCount || pageWindow.classList.contains("moving")) return;
+      pageWindow.classList.add("moving");
+      const oldPage = pageWindow.querySelector(".photobook-page-content");
+      const incomingPage = makePage(nextSpread);
+      const directionClass = direction > 0 ? "forward" : "backward";
+      incomingPage.classList.add("entering", directionClass);
+      pageWindow.appendChild(incomingPage);
+      requestAnimationFrame(() => {
+        oldPage.classList.add("leaving", directionClass);
+        incomingPage.classList.add("visible");
+      });
+      setTimeout(() => {
+        currentSpread = nextSpread;
+        showPage();
+        pageWindow.classList.remove("moving");
+      }, 760);
+    }
+
+    function openBook() {
+      if (isOpen || !photobookPages.length) return;
+      isOpen = true;
+      book.classList.add("open");
+      showPage();
+    }
+
+    function closeBook() {
+      if (!isOpen) return;
+      isOpen = false;
+      book.classList.remove("open");
+      setTimeout(() => { pageWindow.innerHTML = ""; }, 650);
+    }
+
+    cover.addEventListener("click", openBook);
+    requestAnimationFrame(() => book.classList.add("visible"));
+  }
+
   function showArchives() {
-    if (isPlaying) return; isPlaying=true; clearTextCenter(); poemContainer.innerHTML=''; archiveContainer.innerHTML='';
+    if (isPlaying) return; isPlaying=true; clearTextCenter(); poemContainer.innerHTML=''; archiveContainer.innerHTML=''; photobookContainer.innerHTML='';
     archiveImages.forEach((src,i)=>{
       const div=document.createElement("div");
       div.classList.add("archive-item"); const sizes=["small","medium","large"];
@@ -197,8 +330,8 @@ I hate you.`;
     const menuItemOrSub=e.target.closest(".menu-item,.submenu-item"); if(!menuItemOrSub)return; e.stopPropagation();
     if(menuItemOrSub.classList.contains("menu-item") && menuItemOrSub.dataset.target==="winter2005"){ toggleSubmenuFor(menuItemOrSub); return; }
     const data=menuItemOrSub.dataset.target; if(!data || isPlaying) return;
-    leftItems.forEach(li=>li.classList.remove('active')); clearTextCenter(); poemContainer.innerHTML=''; archiveContainer.innerHTML='';
-    switch(data){ case "poem": animatePoem(); break; case "hate": animatePoem(hatePoemText); break; case "locations": showLocation(); break; case "inspiration": showInspiration(); break; case "graphic": showGraphic(); break; case "archives": showArchives(); break; case "zine": showZine(); break; }
+    leftItems.forEach(li=>li.classList.remove('active')); clearTextCenter(); poemContainer.innerHTML=''; archiveContainer.innerHTML=''; photobookContainer.innerHTML='';
+    switch(data){ case "poem": animatePoem(); break; case "hate": animatePoem(hatePoemText); break; case "locations": showLocation(); break; case "inspiration": showInspiration(); break; case "graphic": showGraphic(); break; case "photobook": showPhotobook(); break; case "archives": showArchives(); break; case "zine": showZine(); break; }
   });
 
   playPauseBtn.addEventListener('click',()=>{
