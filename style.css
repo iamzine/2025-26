@@ -171,176 +171,90 @@ body {
 /* === Photobook === */
 .photobook-wrap {
   position: fixed;
-  top: 47%;
+  top: 50%;
   left: 50%;
-  width: min(540px, 78vw);
-  transform: translate(-50%, -50%);
-  z-index: 10;
-  perspective: 1800px;
+  width: min(255px, 58vw);
+  height: min(350px, 56vh);
+  transform: translate(-50%, -47%);
+  opacity: 0;
+  pointer-events: none;
+  transition: width .85s cubic-bezier(.22,.7,.15,1), height .85s cubic-bezier(.22,.7,.15,1), opacity 1.4s ease, transform 1.8s cubic-bezier(.22,.68,.11,1);
+  z-index: 20;
 }
+.photobook-wrap:has(.photobook.visible) { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
+.photobook-wrap.photobook-open-state { width: min(520px, 86vw); height: min(320px, 51vh); }
 .photobook {
-  position: relative;
-  height: min(350px, 52vh);
+  position: relative; width: 100%; height: 100%; perspective: 1600px;
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(.22,.9,.32,1);
+  transition: opacity .8s ease;
 }
-.photobook.visible { opacity: 1; transform: translateY(0); }
-.photobook-interior {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  opacity: 0;
-  border: 8px solid #171717;
-  background: #171717;
-  box-shadow: 9px 12px 20px rgba(0,0,0,0.08);
-  transition: opacity 0.5s ease 0.45s;
-}
-.photobook.open .photobook-interior { opacity: 1; }
-.photobook-page-window {
-  position: relative;
-  height: 100%;
-  overflow: hidden;
-  perspective: 1200px;
-  background: #f5f4f1;
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08), inset 12px 0 16px rgba(0,0,0,0.035), inset -12px 0 16px rgba(0,0,0,0.035);
-}
-.photobook-page-window::before {
+.photobook.visible { opacity: 1; }
+.photobook::before {
   content: "";
-  position: absolute;
-  z-index: 3;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 1px;
-  background: rgba(0,0,0,0.18);
-  box-shadow: 5px 0 10px rgba(0,0,0,0.06), -5px 0 10px rgba(0,0,0,0.05);
+  position: absolute; top: 7px; right: -10px; bottom: 7px; left: 13px;
+  background: repeating-linear-gradient(to bottom, #e8e8e5 0, #e8e8e5 2px, #d4d4d1 3px, #eeeeeb 4px);
+  border: 1px solid rgba(0,0,0,.17);
+  box-shadow: 11px 14px 18px rgba(0,0,0,.13);
+  transform: skewY(-1deg);
+  transition: opacity .35s ease;
 }
-.photobook-page-content {
-  position: absolute;
-  inset: 18px 24px 44px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 14px 22px;
-  opacity: 0;
-  transform: translateX(10%);
-  transform-style: preserve-3d;
-  transition: transform 0.78s cubic-bezier(.22,.9,.32,1), opacity 0.55s ease;
+.photobook::after {
+  content: "";
+  position: absolute; width: 92%; height: 16px; bottom: -16px; left: 7%;
+  background: rgba(0,0,0,.16); border-radius: 50%; filter: blur(10px); opacity: .62;
+  transition: opacity .5s ease;
 }
-.photobook-page-content.visible { opacity: 1; transform: translateX(0); }
-.photobook-page-content.entering.forward { transform: rotateY(72deg) translateX(12%); transform-origin: left center; }
-.photobook-page-content.entering.backward { transform: rotateY(-72deg) translateX(-12%); transform-origin: right center; }
-.photobook-page-content.entering.visible { transform: translateX(0); }
-.photobook-page-content.leaving.forward { opacity: 0; transform: rotateY(-72deg) translateX(-12%); transform-origin: left center; }
-.photobook-page-content.leaving.backward { opacity: 0; transform: rotateY(72deg) translateX(12%); transform-origin: right center; }
-.photobook-print {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 7px 7px 23px;
-  background: #fff;
-  box-shadow: 2px 3px 7px rgba(0,0,0,0.17);
-  transform: rotate(-1.5deg);
-}
-.photobook-print:nth-child(even) { transform: rotate(1.2deg); }
-.photobook-print.print-3 { transform: rotate(1deg); }
-.photobook-print.print-4 { transform: rotate(-1deg); }
-.photobook-image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: saturate(0.82) contrast(0.96);
-}
-.photobook-caption {
-  position: absolute;
-  right: 7px;
-  bottom: 6px;
-  left: 7px;
-  overflow: hidden;
-  color: rgba(0,0,0,0.45);
-  font-size: 7px;
-  font-weight: 700;
-  letter-spacing: 0.65px;
-  text-align: center;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
+.photobook.open::before, .photobook.open::after { opacity: 0; }
+.photobook-cover, .photobook-open { position: absolute; background: #e8e8e5; border: 1px solid rgba(0,0,0,.25); }
 .photobook-cover {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  border: 1px solid rgba(0,0,0,0.7);
-  background: linear-gradient(105deg, #101010 0%, #242424 13%, #171717 100%);
-  box-shadow: inset 12px 0 18px rgba(255,255,255,0.025), 9px 12px 20px rgba(0,0,0,0.08);
-  color: rgba(255,255,255,0.55);
-  cursor: pointer;
-  font-family: inherit;
-  transform-origin: left center;
-  backface-visibility: hidden;
-  transition: transform 1.15s cubic-bezier(.22,.9,.32,1), opacity 0.35s ease 0.7s;
+  inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  color: rgba(0,0,0,.62); cursor: pointer; font-family: inherit; text-transform: uppercase; letter-spacing: .18em;
+  box-shadow: inset 3px 0 0 rgba(0,0,0,.12), inset 6px 0 0 rgba(255,255,255,.35), 4px 7px 10px rgba(0,0,0,.08);
+  transition: width .85s cubic-bezier(.22,.7,.15,1), transform 1.25s cubic-bezier(.22,.7,.15,1), opacity .5s ease;
+  transform-origin: left center; z-index: 3; overflow: hidden;
 }
-.photobook-cover::before {
-  content: "";
-  position: absolute;
-  inset: 13px;
-  border: 1px solid rgba(255,255,255,0.18);
-  pointer-events: none;
+.photobook-cover::before { content: ""; position: absolute; inset: 9px; border: 1px solid rgba(0,0,0,.12); pointer-events: none; }
+.photobook-cover::after { content: ""; position: absolute; top: 0; bottom: 0; left: 21px; width: 1px; background: rgba(0,0,0,.12); box-shadow: 3px 0 rgba(255,255,255,.35); }
+.cover-spine { position: absolute; left: 9px; top: 0; bottom: 0; width: 11px; border-right: 1px solid rgba(0,0,0,.15); background: rgba(0,0,0,.035); }
+.cover-kicker { font-size: 8px; font-weight: 700; color: rgba(0,0,0,.34); }
+.cover-title { font-size: 14px; font-weight: 700; }
+.photobook-cover small { margin-top: 70px; font-size: 8px; color: rgba(0,0,0,.42); }
+.photobook-cover i { font-style: normal; margin-left: 6px; }
+.photobook-wrap.photobook-open-state .photobook-cover { width: 50%; }
+.photobook.open .photobook-cover { transform: rotateY(-164deg); opacity: .22; pointer-events: none; }
+.photobook-open { inset: 0; display: flex; align-items: stretch; opacity: 0; transition: opacity .6s ease .5s; overflow: hidden; box-shadow: 5px 9px 16px rgba(0,0,0,.08); }
+.photobook.open .photobook-open { opacity: 1; }
+.photobook-open::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(0,0,0,.13); box-shadow: 2px 0 5px rgba(0,0,0,.08); z-index: 2; }
+.photobook-pages { position: relative; width: 100%; height: 100%; }
+.photobook-pages::before {
+  content: "winter 2025/26"; position: absolute; top: 28px; left: 32px; right: 50%; bottom: 28px; padding: 0 28px;
+  border-right: 1px solid rgba(0,0,0,.035); color: rgba(0,0,0,.22); font-size: 8px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; z-index: 1;
 }
-.photobook-cover::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 14px;
-  width: 1px;
-  background: rgba(255,255,255,0.13);
-  box-shadow: 3px 0 7px rgba(0,0,0,0.25);
-  pointer-events: none;
-}
-.photobook-cover:hover { color: rgba(255,255,255,1); }
-.photobook-cover span { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
-.photobook-cover small, .photobook-cover i { font-size: 10px; font-style: normal; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
-.photobook-cover i { margin-top: 24px; color: rgba(255,255,255,0.3); }
-.photobook.open .photobook-cover { opacity: 0; pointer-events: none; transform: rotateY(-154deg); }
-.photobook-controls {
-  position: absolute;
-  z-index: 4;
-  right: 18px;
-  bottom: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  color: rgba(255,255,255,0.52);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-.photobook-controls button {
-  border: 0;
-  background: none;
-  color: rgba(255,255,255,0.52);
-  cursor: pointer;
-  font-size: 9px;
-  line-height: 1;
-  padding: 4px 5px;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
-  transition: color 0.3s ease;
-}
-.photobook-controls button:hover { color: rgba(255,255,255,1); }
-.photobook-controls button:disabled { cursor: default; opacity: 0.2; }
-.photobook-controls .photobook-close { margin-left: 5px; color: rgba(255,255,255,0.3); }
-.photobook-controls .photobook-close:hover { color: rgba(255,255,255,1); }
+.photobook-page { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; padding: 48px 36px 34px; text-align: left; color: rgba(0,0,0,.55); opacity: 0; transform: translateZ(0); backface-visibility: hidden; background: #e8e8e5; border-left: 1px solid rgba(0,0,0,.04); pointer-events: none; }
+.photobook-page.current { opacity: 1; }
+.photobook-page.flip-out-next { z-index: 4; transform-origin: left center; animation: pageOutNext 1.2s cubic-bezier(.55,.02,.18,1) forwards; }
+.photobook-page.flip-in-next { transform-origin: left center; animation: pageInNext 1.2s cubic-bezier(.55,.02,.18,1) both; }
+.photobook-page.flip-out-back { z-index: 4; transform-origin: left center; animation: pageOutBack 1.2s cubic-bezier(.55,.02,.18,1) forwards; }
+.photobook-page.flip-in-back { transform-origin: left center; animation: pageInBack 1.2s cubic-bezier(.55,.02,.18,1) both; }
+.photobook-page.flip-out-next::after, .photobook-page.flip-out-back::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.14), transparent 58%); animation: pageShade 1.2s ease forwards; }
+@keyframes pageOutNext { 0% { opacity: 1; transform: rotateY(0); } 45% { opacity: 1; transform: rotateY(-82deg); } 100% { opacity: 0; transform: rotateY(-179deg); } }
+@keyframes pageInNext { 0%, 42% { opacity: 0; transform: rotateY(179deg); } 100% { opacity: 1; transform: rotateY(0); } }
+@keyframes pageOutBack { 0% { opacity: 1; transform: rotateY(0); } 45% { opacity: 1; transform: rotateY(82deg); } 100% { opacity: 0; transform: rotateY(179deg); } }
+@keyframes pageInBack { 0%, 42% { opacity: 0; transform: rotateY(-179deg); } 100% { opacity: 1; transform: rotateY(0); } }
+@keyframes pageShade { 0% { opacity: .1; } 48% { opacity: .9; } 100% { opacity: 0; } }
+.photobook-eyebrow, .photobook-caption { font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(0,0,0,.3); }
+.photobook-page h2 { margin: 12px 0; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.photobook-copy { max-width: 180px; font-size: 10px; line-height: 1.8; letter-spacing: .09em; }
+.photobook-image-frame { width: 100%; max-height: 172px; padding: 6px; border: 1px solid rgba(0,0,0,.1); background: transparent; }
+.photobook-image-frame img { display: block; width: 100%; max-height: 158px; object-fit: contain; filter: grayscale(1) contrast(.9); }
+.photobook-caption { margin-top: 14px; }
+.page-number { position: absolute; right: 22px; bottom: 16px; font-size: 9px; letter-spacing: .13em; color: rgba(0,0,0,.28); }
+.photobook-turn { position: absolute; z-index: 5; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: rgba(0,0,0,.33); padding: 16px; cursor: pointer; font: inherit; font-size: 18px; transition: color .3s ease, opacity .3s ease; }
+.photobook-turn:hover { color: rgba(0,0,0,.9); }
+.photobook-turn.disabled { opacity: .15; pointer-events: none; }
+.photobook-back { left: 4px; }.photobook-next { right: 4px; }
+.photobook-close { position: absolute; z-index: 5; right: 16px; bottom: 12px; border: 0; background: transparent; color: rgba(0,0,0,.3); cursor: pointer; font: inherit; font-size: 8px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.photobook-close:hover { color: rgba(0,0,0,.9); }
 
 /* === Music Player === */
 .music-player {
@@ -403,13 +317,11 @@ body {
   .left-menu { top: 12px; bottom: auto; left: 12px; width: 140px; }
   .right-menu { top: 12px; bottom: auto; right: 12px; width: 140px; text-align:right; }
   .poem-wrap { width: 90%; top: 25%; }
-  .photobook-wrap { top: 46%; width: 88vw; }
-  .photobook { height: min(350px, 54vh); }
-  .photobook-interior { border-width: 6px; }
-  .photobook-page-content { inset: 13px 15px 40px; gap: 10px 14px; }
-  .photobook-print { padding: 5px 5px 18px; }
-  .photobook-caption { right: 5px; bottom: 5px; left: 5px; font-size: 6px; }
-  .photobook-controls { right: 10px; bottom: 6px; gap: 8px; }
+  .photobook-wrap { width: min(220px, 56vw); height: min(305px, 52vh); }
+  .photobook-wrap.photobook-open-state { width: 84vw; height: min(270px, 46vh); }
+  .photobook-pages::before { top: 20px; left: 19px; padding: 0 16px; }
+  .photobook-page { padding: 36px 24px 24px; }
+  .photobook-image-frame { max-height: 140px; }
   .poem-word { font-size: 10px; margin-right: 8px; }
   .archive-wrap { gap: 12px; width: 95%; }
   .archive-item.small { max-width: 100px; }
