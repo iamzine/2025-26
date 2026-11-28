@@ -92,13 +92,9 @@ Hey.
 It's been a while, right?
 I don't remember the last time we spoke to each other.
 Though, i wouldn't be surprised if you did remember.
-I really hate you you know.
-You've made my life worse,
-But i guess all we can do is continue right?
-That's what they all say.
-They've never went through the struggles that i had to bear.
+You're nothing without me.
+And you'll never be anything without me.
 
-The struggles i had to bear with my own hands.
 I hate you.`;
 
   function animatePoem(text = poemText) {
